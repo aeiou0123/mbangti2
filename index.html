@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBanGTI: BanG Dream! 16型人格深度解析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f111a 0%, #1a1625 50%, #101820 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 舞台星光粒子背景 */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #ffb6c1, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #87ceeb, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 5s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes twinkle {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-200px); }
+        }
+
+        /* 霓虹灯标题特效 */
+        .neon-text {
+            text-shadow: 0 0 10px #ff0055, 0 0 20px #ff0055, 0 0 40px #ff0055;
+            animation: pulse-neon 2s infinite alternate;
+        }
+
+        .neon-text-blue {
+            text-shadow: 0 0 10px #00d2ff, 0 0 20px #00d2ff, 0 0 40px #00d2ff;
+        }
+
+        @keyframes pulse-neon {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* 答题卡片容器 */
+        .glass-panel {
+            background: rgba(30, 30, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* 吉他拨片风格选项按钮 */
+        .pick-btn {
+            position: relative;
+            background: linear-gradient(145deg, #2a2a35, #1f1f28);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border-left: 4px solid #ff0055;
+        }
+
+        .pick-btn:hover {
+            transform: translateX(10px);
+            border-color: #ff0055;
+            background: linear-gradient(145deg, #3a2a35, #2f1f28);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+        }
+
+        .pick-btn::before {
+            content: '🎵';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            filter: grayscale(100%);
+        }
+
+        .pick-btn:hover::before {
+            opacity: 0.5;
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 进度条发光 */
+        .progress-glow {
+            box-shadow: 0 0 10px #00d2ff;
+        }
+    </style>
+</head>
+<body class="antialiased relative selection:bg-pink-500 selection:text-white">
+    <div class="stars"></div>
+
+    <main class="relative z-10 container mx-auto px-4 py-8 max-w-3xl min-h-screen flex flex-col justify-center">
+        
+        <!-- ================= 欢迎页 ================= -->
+        <div id="welcome-screen" class="glass-panel rounded-2xl p-8 md:p-12 text-center fade-in">
+            <div class="mb-4 text-pink-500 text-5xl">🎸</div>
+            <h1 class="text-4xl md:text-5xl font-black mb-2 tracking-wider neon-text text-white">MBanGTI</h1>
+            <p class="text-xl md:text-2xl font-bold text-gray-300 mb-6">BanG Dream! 16型人格深度解析</p>
+            <p class="text-sm md:text-base text-gray-400 mb-10 leading-relaxed text-left">
+                本系统基于荣格八维认知功能与《BanG Dream!》官方羁绊设定。<br>
+                拒绝表层标签化，直击心理痛点。准备好直面你灵魂深处的“星之鼓动”了吗？
+            </p>
+            
+            <div class="space-y-4">
+                <button onclick="startQuiz(20)" class="w-full group relative py-4 px-6 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-lg shadow-[0_0_20px_rgba(219,39,119,0.4)] transition-all">
+                    ▶ 简化版 20 题 (快速模式)
+                    <span class="block text-xs text-pink-200 mt-1 font-normal">基于极端压力场景，快速定位核心主导功能</span>
+                </button>
+                <button onclick="startQuiz(40)" class="w-full group relative py-4 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-lg shadow-[0_0_20px_rgba(37,99,235,0.4)] transition-all">
+                    ▶ 深度版 40 题 (修罗场模式)
+                    <span class="block text-xs text-blue-200 mt-1 font-normal">包含 Shadow Functions 镜像压力测试，推导潜意识投射</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 答题页 ================= -->
+        <div id="quiz-screen" class="hidden fade-in w-full">
+            <!-- 进度条 -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm text-gray-400 mb-2 font-bold tracking-wider">
+                    <span id="progress-text" class="text-pink-400">TRACK 1 / 20</span>
+                    <span id="mode-badge" class="px-2 py-1 bg-gray-800 rounded text-xs">简化模式</span>
+                </div>
+                <div class="h-2 w-full bg-gray-800 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-pink-500 to-blue-500 transition-all duration-300 w-0 progress-glow"></div>
+                </div>
+            </div>
+
+            <!-- 题目区域 -->
+            <div class="glass-panel rounded-2xl p-6 md:p-10 mb-6 border-t-4 border-t-blue-500">
+                <h2 id="question-title" class="text-xl md:text-2xl font-bold text-blue-400 mb-4">【场景名称】</h2>
+                <p id="question-text" class="text-lg md:text-xl text-gray-200 leading-relaxed mb-8 font-medium"></p>
+                
+                <div id="options-container" class="space-y-4">
+                    <!-- 选项由 JS 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 结果页 ================= -->
+        <div id="result-screen" class="hidden fade-in w-full pb-10">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl text-gray-400 mb-2">你的灵魂共鸣档案已被解析</h2>
+                <div class="text-6xl font-black neon-text-blue mb-4 tracking-widest" id="res-mbti">INTJ</div>
+            </div>
+
+            <!-- 角色主卡片 -->
+            <div class="glass-panel rounded-2xl overflow-hidden mb-6 border border-pink-500/30">
+                <div class="bg-gradient-to-r from-pink-900/40 to-purple-900/40 p-6 md:p-8 text-center border-b border-white/10 relative">
+                    <div class="absolute top-4 right-4 text-4xl opacity-20">✨</div>
+                    <p class="text-sm text-pink-400 font-bold tracking-widest mb-1">SOUL RESONANCE CHARACTER</p>
+                    <h3 class="text-3xl md:text-4xl font-bold text-white mb-2" id="res-character">凑友希那 (Minato Yukina)</h3>
+                    <p class="text-xl text-blue-300 font-bold" id="res-band">所属乐队：Roselia</p>
+                </div>
+                <div class="p-6 md:p-8">
+                    <h4 class="text-lg font-bold text-white mb-3 flex items-center"><span class="text-pink-500 mr-2">▶</span> 剧情纵深与性格解构</h4>
+                    <p class="text-gray-300 leading-relaxed mb-6" id="res-deep-intro"></p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-800/50 p-4 rounded-xl border-l-2 border-blue-500">
+                            <p class="text-xs text-gray-400 mb-1">主导功能 (Dominant)</p>
+                            <p class="text-sm font-bold text-white" id="res-dom"></p>
+                        </div>
+                        <div class="bg-gray-800/50 p-4 rounded-xl border-l-2 border-green-500">
+                            <p class="text-xs text-gray-400 mb-1">辅助功能 (Auxiliary)</p>
+                            <p class="text-sm font-bold text-white" id="res-aux"></p>
+                        </div>
+                        <div class="bg-gray-800/50 p-4 rounded-xl border-l-2 border-yellow-500">
+                            <p class="text-xs text-gray-400 mb-1">第三功能 (Tertiary)</p>
+                            <p class="text-sm font-bold text-white" id="res-ter"></p>
+                        </div>
+                        <div class="bg-gray-800/50 p-4 rounded-xl border-l-2 border-red-500">
+                            <p class="text-xs text-gray-400 mb-1">劣势功能 (Inferior)</p>
+                            <p class="text-sm font-bold text-white" id="res-inf"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 羁绊与归属分析 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h4 class="text-lg font-bold text-white mb-4 flex items-center"><span class="text-blue-500 mr-2">✦</span> 最适合加入的乐队</h4>
+                    <p class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-2" id="res-best-band">Roselia</p>
+                    <p class="text-sm text-gray-400">基于乐队痛点与您的解决问题方式推导的归属感分析。</p>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h4 class="text-lg font-bold text-white mb-4 flex items-center"><span class="text-purple-500 mr-2">✦</span> 羁绊灵魂连结</h4>
+                    <div id="res-matches" class="flex flex-wrap gap-2">
+                        <!-- 羁绊角色标签 -->
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4">可能形成“互补救赎”或“宿命碰撞”的高契合度角色。</p>
+                </div>
+            </div>
+            
+            <div class="mt-10 text-center">
+                <button onclick="location.reload()" class="px-8 py-3 rounded-full bg-white text-gray-900 font-bold hover:bg-gray-200 transition-colors shadow-lg">重新测试</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ================= 数据源 (JSON Data) =================
+        const characterData = [
+            { "mbti_type": "INTJ", "character": "凑友希那 (Minato Yukina)", "band": "Roselia", "deep_intro": "作为 Roselia 的主唱与绝对核心，初期的她带有极强的目标导向性与近乎冷酷的实用主义，为了达到音乐的顶点，曾认为音乐之外的情感是软弱的象征。然而，这仅仅是保护内心对音乐纯粹热爱的铠甲。在表面高冷下，隐藏着对家务灾难性的操作弱点，是个彻头彻尾的猫奴，内心极其珍视羁绊。", "dimension_analysis": { "Dominant": "Ni (内倾直觉) - 对未来有极其清晰且不容妥协的终极愿景。", "Auxiliary": "Te (外倾思考) - 以最高效率推进练习，要求成员以最高标准执行。", "Tertiary": "Fi (内倾情感) - 将对音乐的热爱及对同伴的依赖深藏心底。", "Inferior": "Se (外倾感觉) - 表现为对家务的灾难性操作，以及对特定感官刺激难以抗拒。" }, "best_match_characters": ["今井莉莎 (ESFJ)", "冰川纱夜 (ISTJ)"], "best_fit_band": "Roselia" },
+            { "mbti_type": "ISFJ", "character": "长崎素世 (Nagasaki Soyo)", "band": "MyGO!!!!!", "deep_intro": "因父母离异而极度缺乏归属感，素世用温柔体贴的'大姐姐'面具伪装自己。为了重塑带给她温暖的旧 CRYCHIC，她暗中进行着冷酷的算计。在《春日影》事件中彻底破防，展现出真实的、害怕孤独的一面。她不仅是乐队的低音核心，更是被过去死死束缚的迷途者。", "dimension_analysis": { "Dominant": "Si (内倾感觉) - 对过去 CRYCHIC 的完美记忆与执念无法割舍。", "Auxiliary": "Fe (外倾情感) - 极其擅长情绪安抚与伪装，以获得他人的依赖与信任。", "Tertiary": "Ti (内倾思考) - 在绝境下展现出冷酷的逻辑算计能力，将他人视为棋子。", "Inferior": "Ne (外倾直觉) - 极度恐惧未知的改变，抗拒接受 MyGO 的新可能性。" }, "best_match_characters": ["丰川祥子 (ENTJ)"], "best_fit_band": "MyGO!!!!!" },
+            { "mbti_type": "ISTJ", "character": "冰川纱夜 (Hikawa Sayo)", "band": "Roselia", "deep_intro": "人称'悲伤的节拍器'，以几近自虐的刻苦来弥补在天才双胞胎妹妹面前的自卑感。行事极其严谨规律。随着心结逐渐解开，她不再视吉他为与妹妹竞争的武器，而是视作两人如万花筒般交织的纽带。私下有着极其平民化的爱好——喜欢吃炸薯条并在 NFO 游戏中担当坦克。", "dimension_analysis": { "Dominant": "Si (内倾感觉) - 坚信刻苦训练与严守规则是维持安全感的唯一途径。", "Auxiliary": "Te (外倾思考) - 强烈的纪律性，不仅对自己，对团队也要求客观的零失误。", "Tertiary": "Fi (内倾情感) - 将对妹妹的嫉妒与爱意，以及自身的软弱深深隐藏。", "Inferior": "Ne (外倾直觉) - 面对妹妹那种天马行空的天赋时会陷入深深的焦虑与无力。" }, "best_match_characters": ["冰川日菜 (ENTP)", "凑友希那 (INTJ)"], "best_fit_band": "Roselia" },
+            { "mbti_type": "INFP", "character": "高松灯 (Takamatsu Tomori)", "band": "MyGO!!!!!", "deep_intro": "游离于世界边缘的'迷子'，无法用正常的社交辞令与人沟通，只能通过收集石头、创可贴和落叶来寄托情感。她的内心极度丰富，写下的歌词如同滴血般赤裸真实。在面临乐队二次解散的危机时，爆发出惊人的勇气，用呐喊般的诗歌将支离破碎的同伴重新缝合。", "dimension_analysis": { "Dominant": "Fi (内倾情感) - 拥有极其敏锐、深邃且完全独立于外界的价值感知体系。", "Auxiliary": "Ne (外倾直觉) - 能够从路边的弃物中看到隐喻，将其转化为直击灵魂的诗篇。", "Tertiary": "Si (内倾感觉) - 珍藏着充满过去创伤与回忆的几大箱笔记本，难以释怀。", "Inferior": "Te (外倾思考) - 平时难以决断，但在最危急时刻会不顾一切地采取强硬的物理行动。" }, "best_match_characters": ["千早爱音 (ESFP)"], "best_fit_band": "MyGO!!!!!" },
+            { "mbti_type": "ENTJ", "character": "丰川祥子 (Togawa Sakiko)", "band": "Ave Mujica", "deep_intro": "曾是温柔的名门大小姐，因家族陨落而被迫背负残酷的阶级掉落现实。为了斩断软弱的过去，她亲手毁灭了自己建立的 CRYCHIC，并化身戴着假面的暴君，以绝对的权威和商业铁腕打造了 Ave Mujica。她舍弃了羁绊，试图以'成为神'的姿态重新掌控自己支离破碎的命运。", "dimension_analysis": { "Dominant": "Te (外倾思考) - 冷酷无情的结果导向，将所有人视为实现宏图与复仇的齿轮。", "Auxiliary": "Ni (内倾直觉) - 具备极高远的商业视野与概念化（哥特戏剧）设计能力。", "Tertiary": "Se (外倾感觉) - 在巨大生存压力下，用华丽的舞台和面具来掩盖自身的窘迫。", "Inferior": "Fi (内倾情感) - 被强行锁死的情感，一旦触及旧日回忆（如听到《春日影》）便会崩溃逃离。" }, "best_match_characters": ["若叶睦 (INFJ)", "三角初华 (ENFJ)", "长崎素世 (ISFJ)"], "best_fit_band": "Ave Mujica" },
+            { "mbti_type": "ISTP", "character": "奥泽美咲 (Okusawa Misaki)", "band": "Hello, Happy World!", "deep_intro": "全企划最清醒的现实主义者兼吐槽役。原本只是个被强迫穿上米歇尔玩偶服的打工人，对 HHW 的荒诞行径感到心累。但在长期的陪伴中，她不仅包揽了作曲和交涉工作，更从心底认同了保护这份'笑容与纯真'的意义，心甘情愿地成为支撑这群怪人奇迹的幕后物理支柱。", "dimension_analysis": { "Dominant": "Ti (内倾思考) - 在一群不按常理出牌的怪人中，维持着唯一的物理逻辑与常识底线。", "Auxiliary": "Se (外倾感觉) - 极强的实操与适应力，穿着厚重的玩偶服依然能完美打碟。", "Tertiary": "Ni (内倾直觉) - 逐渐看透了荒诞乐观背后的深层价值，确立了自己的独特使命感。", "Inferior": "Fe (外倾情感) - 无法抗拒同伴期待的目光，嘴上抱怨却总是温柔地把重担扛下。" }, "best_match_characters": ["濑田薰 (ENFJ)", "弦卷心 (ENFP)"], "best_fit_band": "Hello, Happy World!" },
+            { "mbti_type": "ESFJ", "character": "今井莉莎 (Imai Lisa)", "band": "Roselia", "deep_intro": "外表是紧跟潮流的辣妹，内里却是极具奉献精神的'老妈子'。精通料理与编织，是支撑 Roselia 这个由怪人和孤高天才组成的乐队的绝对情感基石。当她缺席时，整个乐队甚至陷入瘫痪。她的包容与高情商，是友希那走向顶点的最大精神保障。", "dimension_analysis": { "Dominant": "Fe (外倾情感) - 时刻感知团队气氛，以极其高超的情商化解所有的摩擦与矛盾。", "Auxiliary": "Si (内倾感觉) - 重视传统与记忆，通过熟悉的料理和日常陪伴为团队建立绝对安全感。", "Tertiary": "Ne (外倾直觉) - 时常会发散思维，自卑地担忧自己是否有资格与天才们并肩作战。", "Inferior": "Ti (内倾思考) - 过度重视他人评价，导致偶尔在评估自身技术水平时失去客观冷静。" }, "best_match_characters": ["凑友希那 (INTJ)"], "best_fit_band": "Roselia" },
+            { "mbti_type": "ENFP", "character": "户山香澄 (Toyama Kasumi)", "band": "Poppin'Party", "deep_intro": "永远追寻着'星之鼓动'的元气发光体。凭借着一腔热血和直觉，她将本无交集的少女们拉扯在一起组成了乐队。即使遇到失声等沉重打击，她也能在同伴的爱意中迅速重生，用最真诚的热情将一切平凡化作'Kira Kira Doki Doki'的奇迹。", "dimension_analysis": { "Dominant": "Ne (外倾直觉) - 对未知事物充满无尽的好奇，相信世间一切闪闪发光的可能性。", "Auxiliary": "Fi (内倾情感) - 极其纯粹的热爱驱动，价值判断完全听从内心的呼唤与感动。", "Tertiary": "Te (外倾思考) - 为了达成目标具有极强的煽动与执行力，尽管往往伴随着莽撞。", "Inferior": "Si (内倾感觉) - 经常忽略现实细节，一旦受挫容易陷入对负面记忆的极度敏感中。" }, "best_match_characters": ["市谷有咲 (INTP)", "奥泽美咲 (ISTP)"], "best_fit_band": "Poppin'Party" },
+            { "mbti_type": "ESFP", "character": "千早爱音 (Chihaya Anon)", "band": "MyGO!!!!!", "deep_intro": "原本为了出风头而加入乐队，性格看似有些虚荣且遇到困难喜欢逃避。但在得知自己只是'替代品'的残酷真相后，她那隐藏在浮夸外表下的同理心被彻底激发。是她勇敢地握住了灯的手，成为了驱散 MyGO!!!!! 阴霾、给予大家向前走勇气的耀眼阳光。", "dimension_analysis": { "Dominant": "Se (外倾感觉) - 热爱成为焦点的感觉，极度关注当下的流行与外部环境的反馈。", "Auxiliary": "Fi (内倾情感) - 在关键时刻表现出对他人痛楚的极强共鸣，内里极其善良柔软。", "Tertiary": "Te (外倾思考) - 为了挽回局面或达成目标，能够迅速采取务实甚至强势的行动。", "Inferior": "Ni (内倾直觉) - 缺乏长远规划，面对复杂的未来挑战时容易选择逃避回国等短视行为。" }, "best_match_characters": ["高松灯 (INFP)"], "best_fit_band": "MyGO!!!!!" },
+            { "mbti_type": "INTP", "character": "青叶摩卡 (Aoba Moca)", "band": "Afterglow", "deep_intro": "总是昏昏欲睡、语速缓慢的'巧克力螺旋包'狂热爱好者。然而在这份慵懒的面具下，摩卡拥有令人胆寒的清醒与洞察力。她永远以上帝视角注视着 Afterglow 的一切，在关键时刻用一针见血的腹黑吐槽化解危机，是乐队背后真正的心理掌控者。", "dimension_analysis": { "Dominant": "Ti (内倾思考) - 拥有一套完全自洽的内在逻辑体系，对世俗的评价标准毫不在意。", "Auxiliary": "Ne (外倾直觉) - 能够轻易从错综复杂的人际关系中预判出所有未来的可能性走向。", "Tertiary": "Si (内倾感觉) - 对发小间的过往回忆与羁绊有着极度深刻且稳固的眷恋。", "Inferior": "Fe (外倾情感) - 极少直接表露情感，习惯用戏谑和插科打诨的方式来处理沉重的气氛。" }, "best_match_characters": ["美竹兰 (ISFP)"], "best_fit_band": "Afterglow" },
+            { "mbti_type": "ENTP", "character": "冰川日菜 (Hikawa Hina)", "band": "Pastel*Palettes", "deep_intro": "无论什么都能一学就会、用一句'Boppin''总结一切的真正天才。日菜的思维如同脱缰的野马，缺乏传统意义上的共情能力，因此经常无意间刺痛刻苦的姐姐。但她对世界的好奇心与解构能力，使得她总能提出打破常规的最优解。", "dimension_analysis": { "Dominant": "Ne (外倾直觉) - 脑回路异常活跃，能够瞬间捕捉到事物之间不可思议的隐秘联系。", "Auxiliary": "Ti (内倾思考) - 以极快的速度理清复杂的系统，无需刻苦练习便能洞悉物理本质。", "Tertiary": "Fe (外倾情感) - 随着成长，逐渐学会去理解常人的情感，试图用笨拙的方式去爱姐姐。", "Inferior": "Si (内倾感觉) - 极度厌恶枯燥的重复劳动，缺乏对传统和既定规则的敬畏。" }, "best_match_characters": ["冰川纱夜 (ISTJ)"], "best_fit_band": "Pastel*Palettes" },
+            { "mbti_type": "INFJ", "character": "若叶睦 (Wakaba Mutsumi)", "band": "Ave Mujica", "deep_intro": "永远面无表情、如同人偶般的少女，唯有送自己种的黄瓜时才有些许情感波动。她洞悉了 CRYCHIC 破裂的必然，以一句沉重的实话彻底击碎了虚幻的和平。她用近乎残酷的旁观和自毁，默默承受了素世的怨恨与祥子的陨落，内心深邃得如同没有波澜的深渊。", "dimension_analysis": { "Dominant": "Ni (内倾直觉) - 拥有近乎先知般的洞察力，看透了所有人在关系中编织的谎言与悲剧结局。", "Auxiliary": "Fe (外倾情感) - 默默承载和吸收周遭所有的负面情绪，却无法用言语将其释放排解。", "Tertiary": "Ti (内倾思考) - 在脑海中冷酷地拆解关系的本质，得出'从来没觉得开心过'的客观结论。", "Inferior": "Se (外倾感觉) - 与物质世界的连结极度微弱，表达善意的方式极其笨拙。" }, "best_match_characters": ["丰川祥子 (ENTJ)"], "best_fit_band": "Ave Mujica" },
+            { "mbti_type": "ENFJ", "character": "濑田薰 (Seta Kaoru)", "band": "Hello, Happy World!", "deep_intro": "将'虚幻'挂在嘴边的戏剧王子，随时随地都在散发着迷人的荷尔蒙。在浮夸的演技下，薰其实拥有极高的人际敏锐度。她早就看穿了米歇尔的真实身份，但为了守护同伴的梦想与自尊，她选择了最温柔的方式——陪着她们将这场华丽的戏剧永远演下去。", "dimension_analysis": { "Dominant": "Fe (外倾情感) - 极度体察他人的需求，完美地塑造出所有人期待中的那个'王子'形象。", "Auxiliary": "Ni (内倾直觉) - 能够轻易看破表象背后的真相，懂得在复杂局势中找到最和谐的解法。", "Tertiary": "Se (外倾感觉) - 享受舞台的聚光灯，举手投足间充满戏剧性的表现张力。", "Inferior": "Ti (内倾思考) - 偶尔会因为过度沉浸于角色与氛围中，而显得缺乏基本的世俗常识逻辑。" }, "best_match_characters": ["奥泽美咲 (ISTP)"], "best_fit_band": "Hello, Happy World!" },
+            { "mbti_type": "ESTP", "character": "桐谷透子 (Kirigaya Touko)", "band": "Morfonica", "deep_intro": "永远走在潮流尖端的社交媒体达人，充满自信与感染力。尽管一开始没有任何吉他基础，但凭着初生牛犊不怕虎的莽撞与想要惊艳全场的胜负欲，她勇敢地接受了高强度的特训。透子的存在，为原本古典沉闷的 Morfonica 注入了最具破坏性的鲜活力量。", "dimension_analysis": { "Dominant": "Se (外倾感觉) - 活在当下的极致，对时尚、流行和外界的刺激有着本能的狂热追求。", "Auxiliary": "Ti (内倾思考) - 在学习乐器时，能够迅速把握实操的窍门与物理机制，动手能力极强。", "Tertiary": "Fe (外倾情感) - 擅长调动周遭气氛，懂得如何在社交网络和人群中博得好感。", "Inferior": "Ni (内倾直觉) - 缺乏长远规划，行动往往凭一时的冲动，很少考虑行为带来的长期后果。" }, "best_match_characters": ["仓田真白 (INFP)"], "best_fit_band": "Morfonica" },
+            { "mbti_type": "ISFP", "character": "美竹兰 (Mitake Ran)", "band": "Afterglow", "deep_intro": "出身百年花道世家的继承人，却因不甘受困于传统的牢笼而拔出了叛逆的吉他。兰性格倔强、不善言辞，内心却对青梅竹马们有着最深沉的眷恋。她将无处安放的迷茫与反抗化作愤怒的摇滚乐，用爆发的歌喉撕裂平庸的夕阳。", "dimension_analysis": { "Dominant": "Fi (内倾情感) - 拥有极其强烈且不容妥协的个人意志，极度反抗外界强加的价值观。", "Auxiliary": "Se (外倾感觉) - 必须通过具体的、激烈的物理形式（摇滚乐、大声嘶吼）来释放内心情感。", "Tertiary": "Ni (内倾直觉) - 在成长的迷茫中，隐约感知到自己真正想要守护的未来形态。", "Inferior": "Te (外倾思考) - 极度缺乏组织语言解释自己的能力，在与权威对抗时往往显得笨拙。" }, "best_match_characters": ["青叶摩卡 (INTP)"], "best_fit_band": "Afterglow" },
+            { "mbti_type": "ESTJ", "character": "玉出知郁 (Tamade Chiyu / CHU²)", "band": "RAISE A SUILEN", "deep_intro": "强势且专横的 RAS 制作人兼 DJ。因为在传统古典乐上无法超越母亲的阴影，她决心用数字音乐打造出一支能摧毁所有既定规则的最强乐队。她崇尚绝对的实力至上，用数据和契约约束成员，外表傲慢，内心却是个极度渴望被认可的脆弱孩童。", "dimension_analysis": { "Dominant": "Te (外倾思考) - 掌控欲极强，追求最高效率与绝对成果，习惯用命令的姿态支配他人。", "Auxiliary": "Si (内倾感觉) - 母亲带来的挫败感深深烙印在记忆中，导致她对世俗意义上的胜利有着偏执的追求。", "Tertiary": "Ne (外倾直觉) - 能够将不同背景的顶尖乐手组合在一起，创造出具有颠覆性的音乐形态。", "Inferior": "Fi (内倾情感) - 极度压抑个人的脆弱感，一旦防线被击溃，便会展露出孩童般无助的本性。" }, "best_match_characters": ["和奏瑞依 (ISFJ)"], "best_fit_band": "RAISE A SUILEN" }
+        ];
+
+        // 核心 20 题题库
+        const baseQuestions = [
+            { title: "【春日影危机】", text: "你在一个全新组建的团队中举办首场汇报演出。成员提议演奏一首老歌，但你得知这首歌曾是某位现任成员与她决裂的前团队的“专属回忆”。前奏即将响起，你会？", opts: [
+                { text: "大局为重，既然上台就必须完美演奏，个人的创伤应在台下解决。", tag: "Te/J" },
+                { text: "立刻打断演奏，哪怕制造舞台事故。绝不能在此时刺痛她的心。", tag: "Fe/P" },
+                { text: "沉浸在歌曲的感情中，借由这首歌将自己内心的痛苦传达给对方。", tag: "Fi/N" },
+                { text: "迅速评估现场，在不停止演出的情况下，试图将曲风引向中立方向。", tag: "Ti/S" }
+            ]},
+            { title: "【米歇尔的谎言】", text: "社长是个不知人间疾苦的千金，为了让她开心，你一直隐瞒着自己穿着沉重玩偶服假扮吉祥物的真相。随着工作量越来越大，你身心俱疲，你会？", opts: [
+                { text: "直接脱下玩偶服，用数据向她们展示自己分担了多少工作，打破幻想。", tag: "Ti/P" },
+                { text: "看到她们闪闪发光的笑容，便默默忍受疲惫，继续在幕后支撑这一切。", tag: "Fe/J" },
+                { text: "怀疑自己在这个社团的存在价值，可能会选择不辞而别。", tag: "Fi/N" },
+                { text: "直接向赞助方索要更多资源，要求对玩偶服进行物理升级以提高效率。", tag: "Te/S" }
+            ]},
+            { title: "【新世界的时钟】", text: "你的顶尖团队最近因为沟通不畅遭遇滑铁卢，面临解散危机。作为核心人物，你会如何破局？", opts: [
+                { text: "闭关回溯初衷，重新构思一首能代表队伍未来信念的划时代作品。", tag: "Ni/J" },
+                { text: "强行把所有人拉出去聚餐或合宿，在打闹中让矛盾自然消解。", tag: "Se/P" },
+                { text: "逐一审查练习录像，指出脱节节点，制定更加严苛的纠错时间表。", tag: "Si/J" },
+                { text: "认为危机也是转机，提出尝试全新元素或乐器，打破僵化思维。", tag: "Ne/P" }
+            ]},
+            { title: "【石头的隐喻】", text: "放学路上，你注意到路边有一块形状极其不规则、长满青苔的石头。你会有什么反应？", opts: [
+                { text: "感到它有着某种神秘的故事，像个被遗弃的迷路者，带回家收藏。", tag: "Fi/N" },
+                { text: "觉得这只是块妨碍交通的普通石头，一脚踢开或视而不见。", tag: "Te/S" },
+                { text: "开始构思如果把这块石头雕刻成某个人物，会是非常有趣的创意。", tag: "Ne/P" },
+                { text: "联想到小时候和玩伴在类似地方捡石头的经历，涌起怀旧之情。", tag: "Si/J" }
+            ]},
+            { title: "【天才的阴影】", text: "你的双胞胎妹妹是一个无论什么技能都能瞬间掌握的天才，而你只能靠苦练。当她决定加入你最引以为傲的领域时，你内心的真实感受是？", opts: [
+                { text: "感到极度焦虑，试图制定更严苛的训练计划以保住自己的地位。", tag: "Si/T" },
+                { text: "深感自卑与痛苦，表面上冷漠疏远，内心却渴望得到她的认可。", tag: "Fi/I" },
+                { text: "将她视为强大的资源或竞争对手，思考如何利用她的天赋提升团队。", tag: "Te/E" },
+                { text: "觉得很有趣，立刻思考能不能和她组合创造出前所未有的流派。", tag: "Ne/P" }
+            ]},
+            { title: "【权力的面具】", text: "你的家族遭遇破产，你从巅峰跌入谷底。为了重新掌控命运，你组建了一支具有巨大商业潜力的队伍，面对过去那些想念你的旧友，你会？", opts: [
+                { text: "戴上面具彻底断绝联系，甚至恶言相向，为了未来的宏图必须斩断过去。", tag: "Ni/T" },
+                { text: "试图在暗中保护她们，但表面上维持距离，不想让她们卷入自己的泥潭。", tag: "Fe/J" },
+                { text: "陷入深深的自责与纠结，偶尔会忍不住去偷偷关注她们的现状。", tag: "Si/F" },
+                { text: "把旧友也拉入新的商业版图中，认为只要能成功，任何关系都可以重组。", tag: "Se/P" }
+            ]},
+            { title: "【缺席的润滑剂】", text: "团队里负责调和气氛、经常烤饼干给大家吃的成员今天因故缺席。排练时大家频频出错，气氛降至冰点。身为队长，你认为问题出在哪？", opts: [
+                { text: "认为大家缺乏专业素养，情绪管理能力太差，严厉斥责成员。", tag: "Te/I" },
+                { text: "冷静分析该成员在团队心理建设中的客观权重，并思考替代方案。", tag: "Ti/N" },
+                { text: "深刻意识到情感维系的重要性，主动放下身段去安抚大家的情绪。", tag: "Fe/E" },
+                { text: "感到失落但不知所措，只能自己在一旁生闷气或独自练习。", tag: "Fi/S" }
+            ]},
+            { title: "【数字霸权】", text: "你的制作人是一个极其看重数据、对成员实行高压控制的独裁者。在一次争吵中，她暴露出内心其实非常害怕失败的脆弱，你会？", opts: [
+                { text: "展现出母性的一面，上前拥抱并安抚她，告诉她即使失败大家也在。", tag: "Fe/P" },
+                { text: "用更亮眼的数据和完美的演出回应她，用实力证明团队的可靠性。", tag: "Te/J" },
+                { text: "感到反感，认为音乐不应被数据绑架，坚持用自己的方式演奏。", tag: "Fi/I" },
+                { text: "理性地帮她分析失败的客观概率，指出她高压管理的逻辑漏洞。", tag: "Ti/N" }
+            ]},
+            { title: "【情人节的乌龙】", text: "你为了感谢队友，查阅菜谱熬夜制作了精美的巧克力。但在送出时，发现自己不小心拿成了同样包装的“猫用罐头”。队友们看着罐头，你会？", opts: [
+                { text: "觉得这太有趣了，顺势开玩笑让大家假装吃猫罐头，化解尴尬。", tag: "Fi/E" },
+                { text: "极度懊恼自己的失误，立刻道歉并马上飞奔去便利店买昂贵的替代品。", tag: "Te/J" },
+                { text: "羞愧到想找个地缝钻进去，结结巴巴地解释原委并承诺明天补上。", tag: "Si/I" },
+                { text: "迅速观察大家的表情，如果是善意的笑声，便顺着气氛自嘲一番。", tag: "Fe/N" }
+            ]},
+            { title: "【网游的攻略】", text: "团队决定一起玩一款名为 NFO 的奇幻网游来增进感情。面对一个刚刚更新的未知副本，你倾向于扮演什么角色？", opts: [
+                { text: "稳扎稳打的“重装坦克”，提前查阅所有攻略，为团队抗下所有伤害。", tag: "Si/J" },
+                { text: "冲在最前面的“狂战士”，不看攻略，享受未知带来的感官刺激。", tag: "Se/P" },
+                { text: "统筹全局的“魔法师”或“指挥”，计算技能冷却，掌控战斗节奏。", tag: "Ni/T" },
+                { text: "默默在后方加血的“治疗者”，最关心的是谁的血量见底了。", tag: "Fe/I" }
+            ]},
+            { title: "【迷失的星之鼓动】", text: "你曾经因为追寻一种难以言喻的感动（星之鼓动）而组建了团队，但最近你发现自己似乎失去了那个声音，甚至无法发声。你会？", opts: [
+                { text: "陷入深度的自我否定，独自一人在雨中徘徊，试图找回初心的感觉。", tag: "Fi/I" },
+                { text: "强迫自己进行超负荷的物理训练，试图通过肌肉记忆找回状态。", tag: "Te/E" },
+                { text: "尝试去听不同类型的音乐、接触完全不相干的事物来寻找新的灵感。", tag: "Ne/P" },
+                { text: "向同伴坦白自己的无力，在她们的包容与鼓励中重新建立自信。", tag: "Fe/J" }
+            ]},
+            { title: "【被戳穿的替代品】", text: "你本着虚荣心加入一个团队，却意外得知队长招募你仅仅是因为你长得像她以前的队友（你是个替代品）。得知真相的你会？", opts: [
+                { text: "感到自尊受挫，立刻愤怒地退出，但内心深处又有些心痛和不舍。", tag: "Fi/P" },
+                { text: "当面拆穿她的伪善，并要求她在所有人面前向你道歉。", tag: "Se/E" },
+                { text: "冷静评估自己在这个团队留下来能获得的利益，如果划算就继续装傻。", tag: "Ni/T" },
+                { text: "开始冷暴力，用极其讽刺的语言攻击她的痛点，让她也感受痛苦。", tag: "Ti/I" }
+            ]},
+            { title: "【天台的对峙】", text: "你为了反抗古板的家规而玩摇滚，面对家长的强行干涉和否定，你选择的对抗方式是？", opts: [
+                { text: "绝不妥协，用极其激烈的言辞爆发，甚至摔门而出，将愤怒写进歌里。", tag: "Fi/Se" },
+                { text: "制定周密的计划，在最重要的大赛上拿下冠军，用无可辩驳的实力打脸。", tag: "Te/Ni" },
+                { text: "试图用严密的逻辑向家长论证摇滚乐的艺术价值与发展前景。", tag: "Ti/Ne" },
+                { text: "表面屈服但暗中反抗，不想彻底撕破脸，试图寻找长辈能接受的平衡点。", tag: "Fe/Si" }
+            ]},
+            { title: "【面无表情的送礼】", text: "你其实很关心一个深陷泥潭的前队友，但你生性木讷，不知如何表达。于是你拿着自己种的蔬菜（如黄瓜）塞给她。你的心理活动是？", opts: [
+                { text: "我知道一切都回不去了，但这代表了我微不足道的歉意与陪伴。", tag: "Ni/Fe" },
+                { text: "农产品是有实际营养价值的，总比那些虚情假意的话语实用。", tag: "Si/Te" },
+                { text: "希望她能通过这些蔬菜回忆起我们以前一起度过的简单时光。", tag: "Fi/Ne" },
+                { text: "只是刚好种多了而已，并没有什么特别的意思（内心极度傲娇）。", tag: "Ti/Se" }
+            ]},
+            { title: "【虚幻的戏剧】", text: "你被周围人视为完美无瑕的“王子”，每天都要端着架子念一些华丽的台词。其实你也觉得累，但为什么还在坚持？", opts: [
+                { text: "因为这是大家所期望的，看到她们因为我的表演而露出笑容，我就满足了。", tag: "Fe/Ni" },
+                { text: "其实我已经分不清哪一面才是真实的自己了，干脆把人生当作一场大戏。", tag: "Fi/Se" },
+                { text: "维持这个人设能带给我极大的社交便利和实际利益，必须保持完美。", tag: "Te/Si" },
+                { text: "觉得这是一个极其有趣的社会学实验，想看看大家能相信到什么地步。", tag: "Ti/Ne" }
+            ]},
+            { title: "【初学者的狂妄】", text: "你是个毫无基础的新手，但凭借着一腔热血加入了一个高手云集的团队。面对严厉的前辈，你会？", opts: [
+                { text: "毫无畏惧，凭借过人的反应神经和模仿能力，硬是在实战中跟上了节奏。", tag: "Se/Ti" },
+                { text: "虽然被骂得狗血淋头，但把挫折当成灵感，写出了充满灵魂的段落。", tag: "Fi/Ne" },
+                { text: "极其虚心且刻苦地接受所有训练指令，每天练习到深夜以弥补差距。", tag: "Te/Si" },
+                { text: "用自己的高情商和幽默感化解前辈的怒火，让大家不忍心太苛责你。", tag: "Fe/P" }
+            ]},
+            { title: "【过界的关怀】", text: "你的团队由于缺乏凝聚力，你开始频繁介入他人的私生活，试图扮演“大姐姐”来绑定大家。当有人指出你控制欲太强时，你会？", opts: [
+                { text: "感到委屈甚至哭泣，认为自己付出了这么多却不被理解。", tag: "Fe/Si" },
+                { text: "承认自己的做法过激，但强调如果不用这种手段团队早就散了。", tag: "Te/Ni" },
+                { text: "开始反思自己行为的逻辑漏洞，并迅速调整策略，变得更加冷漠。", tag: "Ti/Se" },
+                { text: "深陷内疚，认为自己确实是个伪善的人，开始自我放逐。", tag: "Fi/Ne" }
+            ]},
+            { title: "【旁观者的吐槽】", text: "团队里爆发了激烈的争吵，大家都情绪失控。而你只是在一旁默默吃着面包，此时你开口说的第一句话是？", opts: [
+                { text: "一针见血地指出他们争吵的根本逻辑矛盾，用一句腹黑的话让全场安静。", tag: "Ti/Ne" },
+                { text: "试图打圆场：“好啦好啦，吃点甜的冷静一下吧”，并递上面包。", tag: "Fe/Si" },
+                { text: "被吵得心烦意乱，大吼一声让所有人都闭嘴。", tag: "Fi/Se" },
+                { text: "冷静地分析如果继续吵下去会导致怎样灾难性的长远后果。", tag: "Ni/Te" }
+            ]},
+            { title: "【旧日的影像】", text: "你在整理房间时，偶然翻出了曾经解散的团队的合影和旧乐谱。你的第一反应是？", opts: [
+                { text: "陷入深深的追忆，抚摸着照片，甚至忍不住流下眼泪，久久不能释怀。", tag: "Si/Fi" },
+                { text: "叹了口气，干脆利落地把它们扔进抽屉深处或垃圾桶，拒绝被过去束缚。", tag: "Te/Ni" },
+                { text: "觉得以前的自己很幼稚，笑着拍下来发到现在的群里作为黑历史分享。", tag: "Ne/Ti" },
+                { text: "突然很想念大家，立刻拿起手机尝试约当年的人出来喝杯咖啡。", tag: "Se/Fe" }
+            ]},
+            { title: "【顶点的誓言】", text: "你的团队终于站在了全国最大的音乐节舞台上。面对台下数以万计的观众，你内心深处的终极渴望是？", opts: [
+                { text: "这只是一个起点，我们还要去征服更大的世界，让我们的音乐成为不朽。", tag: "Ni/Te" },
+                { text: "希望这首歌能传达给某一个特定的、对我最重要的人，这就足够了。", tag: "Fi/Ne" },
+                { text: "感谢身边这些一直陪伴我的伙伴，希望我们能永远像现在这样在一起。", tag: "Fe/Si" },
+                { text: "尽情享受这一刻肾上腺素飙升的快感，用最炸裂的表演点燃全场。", tag: "Se/Ti" }
+            ]}
+        ];
+
+        // ================= 状态管理与核心逻辑 =================
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let testMode = 20;
+
+        // 八维积分板
+        const scores = { E: 0, I: 0, N: 0, S: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        function startQuiz(mode) {
+            testMode = mode;
+            scores.E = scores.I = scores.N = scores.S = scores.T = scores.F = scores.J = scores.P = 0;
+            currentIndex = 0;
+
+            if(mode === 20) {
+                currentQuestions = [...baseQuestions];
+            } else {
+                // 40题模式：利用现有题库进行镜像问题扩展排序模拟深层阴暗面测试
+                let shadowQuestions = baseQuestions.map(q => ({
+                    ...q,
+                    title: q.title.replace('】', ' (Shadow Test)】')
+                }));
+                currentQuestions = [...baseQuestions, ...shadowQuestions].sort(() => Math.random() - 0.5);
+            }
+
+            document.getElementById('mode-badge').innerText = mode === 20 ? "快速版 20 题" : "深度版 40 题";
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        // 精准解析底层标签如 (Te/Ni) -> E, T, I, N 等
+        function parseTag(tag) {
+            let t = tag.replace(/[^a-zA-Z]/g, ''); // 移除非字母
+            let funcs = t.match(/[A-Z][a-z]/g) || []; // 提取如 Te, Fi
+            
+            funcs.forEach(f => {
+                if(f === 'Te') { scores.T++; scores.E++; }
+                if(f === 'Ti') { scores.T++; scores.I++; }
+                if(f === 'Fe') { scores.F++; scores.E++; }
+                if(f === 'Fi') { scores.F++; scores.I++; }
+                if(f === 'Ne') { scores.N++; scores.E++; }
+                if(f === 'Ni') { scores.N++; scores.I++; }
+                if(f === 'Se') { scores.S++; scores.E++; }
+                if(f === 'Si') { scores.S++; scores.I++; }
+                t = t.replace(f, ''); // 处理完功能后剔除
+            });
+
+            // 提取剩余的单个大写字母 (如 J, P, 或未匹配的单字母)
+            let letters = t.match(/[EINSTFJP]/g) || [];
+            letters.forEach(l => {
+                scores[l]++;
+            });
+        }
+
+        function handleAnswer(tag) {
+            parseTag(tag);
+            currentIndex++;
+            
+            if(currentIndex >= currentQuestions.length) {
+                calculateResult();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            
+            // 进度条与数字
+            document.getElementById('progress-text').innerText = `TRACK ${currentIndex + 1} / ${testMode}`;
+            const progressPercent = ((currentIndex) / testMode) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // 题目渲染
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // 重新触发淡入动画
+            const quizCard = document.querySelector('#quiz-screen .glass-panel');
+            quizCard.classList.remove('fade-in');
+            void quizCard.offsetWidth; // trigger reflow
+            quizCard.classList.add('fade-in');
+
+            document.getElementById('question-title').innerText = q.title;
+            document.getElementById('question-text').innerText = q.text;
+
+            q.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'pick-btn w-full text-left p-4 md:p-5 rounded-xl text-gray-300 font-medium leading-relaxed block';
+                btn.innerText = opt.text;
+                btn.onclick = () => handleAnswer(opt.tag);
+                container.appendChild(btn);
+            });
+        }
+
+        function calculateResult() {
+            let mbti = "";
+            mbti += scores.E > scores.I ? "E" : "I";
+            mbti += scores.N > scores.S ? "N" : "S";
+            mbti += scores.T > scores.F ? "T" : "F";
+            mbti += scores.J > scores.P ? "J" : "P";
+
+            showResult(mbti);
+        }
+
+        function showResult(mbti) {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            const resScreen = document.getElementById('result-screen');
+            resScreen.classList.remove('hidden');
+
+            const match = characterData.find(c => c.mbti_type === mbti) || characterData[0];
+
+            document.getElementById('res-mbti').innerText = match.mbti_type;
+            document.getElementById('res-character').innerText = match.character;
+            document.getElementById('res-band').innerText = `所属乐队：${match.band}`;
+            document.getElementById('res-deep-intro').innerText = match.deep_intro;
+            
+            document.getElementById('res-dom').innerText = match.dimension_analysis.Dominant;
+            document.getElementById('res-aux').innerText = match.dimension_analysis.Auxiliary;
+            document.getElementById('res-ter').innerText = match.dimension_analysis.Tertiary;
+            document.getElementById('res-inf').innerText = match.dimension_analysis.Inferior;
+
+            document.getElementById('res-best-band').innerText = match.best_fit_band;
+
+            // 渲染羁绊角色
+            const matchesContainer = document.getElementById('res-matches');
+            matchesContainer.innerHTML = '';
+            match.best_match_characters.forEach(name => {
+                const span = document.createElement('span');
+                span.className = 'px-3 py-1 bg-pink-500/20 text-pink-300 border border-pink-500/50 rounded-full text-sm font-bold';
+                span.innerText = name;
+                matchesContainer.appendChild(span);
+            });
+            
+            // 返回页面顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
